@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>طلباتي</h1>
+    
+    {% if orders %}
+        {% for order in orders %}
+        <div style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>طلب #{{ order._id }}</h3>
+                <span style="background: #e3f2fd; color: #1976d2; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.9rem;">
+                    {{ order.status }}
+                </span>
+            </div>
+            
+            <div style="color: #666; margin-bottom: 1rem;">
+                الإجمالي: {{ order.total }} ريال
+            </div>
+            
+            <div>
+                <strong>المنتجات:</strong>
+                <!-- التصحيح هنا: تأكد أن order.items هو قائمة -->
+                {% if order.items and not order.items is callable %}
+                    {% for item in order.items %}
+                        {% if item.product_id %}
+                            {% set product = product_model.get_by_id(item.product_id) %}
+                            {% if product %}
+                            <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                                <span>{{ product.name }} ({{ item.quantity }})</span>
+                                <span>{{ product.price * item.quantity }} ريال</span>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #999; margin-top: 0.5rem;">لا توجد منتجات في هذا الطلب</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div style="text-align: center; padding: 4rem 0;">
+        <i class="fas fa-receipt" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+        <h3>لا توجد طلبات</h3>
+        <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top: 1rem;">تسوق الآن</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin: 2rem 0;">
+        <div>
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width: 100%; border-radius: 15px;">
+        </div>
+        
+        <div>
+            <h1>{{ product.name }}</h1>
+            <p style="color: #666; margin: 1rem 0;">{{ product.category }}</p>
+            <div class="product-price" style="font-size: 2rem;">{{ product.price }} ريال</div>
+            <p style="margin: 1.5rem 0;">{{ product.description }}</p>
+            
+            {% if current_user.is_authenticated %}
+            <form method="POST" action="{{ url_for('add_to_cart') }}">
+                <input type="hidden" name="product_id" value="{{ product._id }}">
+                <div style="display: flex; gap: 1rem; margin: 2rem 0;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <button type="button" onclick="decreaseQuantity('quantity')">-</button>
+                        <input type="number" id="quantity" name="quantity" value="1" min="1" max="10" style="width: 60px; text-align: center;">
+                        <button type="button" onclick="increaseQuantity('quantity')">+</button>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="flex: 1;">
+                        <i class="fas fa-cart-plus"></i>
+                        أضف إلى السلة
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <p>يرجى <a href="{{ url_for('login') }}">تسجيل الدخول</a> لإضافة المنتج إلى السلة</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if related_products %}
+    <div style="margin-top: 4rem;">
+        <h2>منتجات مشابهة</h2>
+        <div class="products-grid">
+            {% for product in related_products %}
+            <div class="product-card">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image">
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <div class="product-price">{{ product.price }} ريال</div>
+                    <a href="{{ url_for('product_detail', product_id=product._id) }}" class="btn" style="width: 100%; margin-top: 1rem;">
+                        التفاصيل
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

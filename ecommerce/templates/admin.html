@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>لوحة التحكم</h1>
+    
+    <div style="background: white; padding: 2rem; border-radius: 10px; margin: 2rem 0;">
+        <h2>إضافة منتج جديد</h2>
+        <form method="POST" action="{{ url_for('add_product') }}">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label>اسم المنتج:</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>الفئة:</label>
+                    <input type="text" name="category" class="form-control" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>الوصف:</label>
+                <textarea name="description" class="form-control" rows="3" required></textarea>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label>السعر:</label>
+                    <input type="number" name="price" step="0.01" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>رابط الصورة:</label>
+                    <input type="url" name="image_url" class="form-control">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-success">إضافة المنتج</button>
+        </form>
+    </div>
+    
+    <div style="background: white; padding: 2rem; border-radius: 10px; margin: 2rem 0;">
+        <h2>الطلبات</h2>
+        {% if orders %}
+            {% for order in orders %}
+            <div style="border: 1px solid #eee; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>طلب #{{ order._id }}</strong>
+                        <div style="color: #666; font-size: 0.9rem;">المستخدم: {{ order.user_id }}</div>
+                    </div>
+                    <form method="POST" action="{{ url_for('update_order_status') }}">
+                        <input type="hidden" name="order_id" value="{{ order._id }}">
+                        <select name="status" style="padding: 0.5rem; border-radius: 5px; border: 1px solid #ddd;">
+                            <option value="pending" {% if order.status=='pending' %}selected{% endif %}>قيد الانتظار</option>
+                            <option value="processing" {% if order.status=='processing' %}selected{% endif %}>قيد المعالجة</option>
+                            <option value="shipped" {% if order.status=='shipped' %}selected{% endif %}>تم الشحن</option>
+                            <option value="delivered" {% if order.status=='delivered' %}selected{% endif %}>تم التوصيل</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">تحديث</button>
+                    </form>
+                </div>
+                <div style="margin-top: 0.5rem;">
+                    <strong>الإجمالي: {{ order.total }} ريال</strong>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>لا توجد طلبات</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

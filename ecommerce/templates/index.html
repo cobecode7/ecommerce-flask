@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">مرحباً بك في متجرنا</h1>
+        <p>أفضل المنتجات بأفضل الأسعار</p>
+        <div class="hero-buttons">
+            <a href="#products" class="btn btn-primary">تسوق الآن</a>
+        </div>
+    </div>
+</section>
+
+<section class="container" id="products">
+    <h2 style="text-align: center; margin-bottom: 2rem;">المنتجات</h2>
+    
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image">
+            <div class="product-info">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description[:100] }}...</p>
+                <div class="product-price">{{ product.price }} ريال</div>
+                
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <a href="{{ url_for('product_detail', product_id=product._id) }}" class="btn" style="flex: 1;">
+                        التفاصيل
+                    </a>
+                    {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('add_to_cart') }}" style="flex: 1;">
+                        <input type="hidden" name="product_id" value="{{ product._id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-success" style="width: 100%;">
+                            <i class="fas fa-cart-plus"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
